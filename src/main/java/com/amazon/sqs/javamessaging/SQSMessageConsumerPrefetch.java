@@ -222,6 +222,7 @@ public class SQSMessageConsumerPrefetch implements Runnable, PrefetchManager {
                 }
 
                 if (messages != null && !messages.isEmpty()) {
+                    LOG.error("Prefetched {} messages from SQS", messages.size());
                     processReceivedMessages(messages);
                 }
             } catch (InterruptedException e) {

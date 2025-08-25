@@ -19,6 +19,8 @@ import com.amazon.sqs.javamessaging.SQSMessageConsumerPrefetch.MessageManager;
 import com.amazon.sqs.javamessaging.SQSMessagingClientConstants;
 import com.amazon.sqs.javamessaging.message.SQSMessage;
 import jakarta.jms.JMSException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import software.amazon.awssdk.services.sqs.model.ChangeMessageVisibilityBatchRequest;
 import software.amazon.awssdk.services.sqs.model.ChangeMessageVisibilityBatchRequestEntry;
 
@@ -40,6 +42,7 @@ public class NegativeAcknowledger extends BulkSQSOperation {
     private static final int NACK_TIMEOUT = 0;
 
     private final AmazonSQSMessagingClientWrapper amazonSQSClient;
+    private static final Logger LOG = LoggerFactory.getLogger(NegativeAcknowledger.class);
 
     public NegativeAcknowledger(AmazonSQSMessagingClientWrapper amazonSQSClient) {
         this.amazonSQSClient = amazonSQSClient;
@@ -59,6 +62,7 @@ public class NegativeAcknowledger extends BulkSQSOperation {
     public void bulkAction(ArrayDeque<MessageManager> messageQueue, String queueUrl) throws JMSException {
         List<String> receiptHandles = new ArrayList<>();
         while (!messageQueue.isEmpty()) {
+            LOG.info("Negative acknowledging message with receipt handle: {}", ((SQSMessage) messageQueue.peekFirst().message()).getReceiptHandle());
             receiptHandles.add(((SQSMessage) (messageQueue.pollFirst().message())).getReceiptHandle());
 
             // If there is more than 10 stop can call action

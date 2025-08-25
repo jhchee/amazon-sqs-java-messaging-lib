@@ -381,6 +381,7 @@ public class SQSConnection implements Connection, QueueConnection {
      */
     @Override
     public void close() throws JMSException {
+        LOG.error("Connection is closed or closing");
         if (closed) {
             return;
         }
